@@ -1,0 +1,20 @@
+{
+  "name": "loanlens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LoanLens monitor and Scenario Lab prototype",
+  "type": "module",
+  "main": "loanlens.js",
+  "scripts": {
+    "start": "node loanlens.js ui",
+    "monitor-fixture": "node loanlens.js monitor fixtures/aave-healthy.json",
+    "scenario-fixture-appr": "node loanlens.js scenario fixtures/aave-healthy.json --appreciation 25 --years 1",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "ethers": "^6.15.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

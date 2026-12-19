@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <title>LoanLens — DeFi position intelligence</title>
+  <link rel="stylesheet" href="/styles.css?v=2">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="LoanLens home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>LoanLens</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a class="nav-link active" href="#overview" data-workspace="overview"><span>◫</span>Position</a>
+        <a class="nav-link" href="#projector" data-workspace="projector"><span>⌁</span>Scenario Projector</a>
+      </nav>
+      <div class="side-note">
+        <span class="eyebrow">READ ONLY</span>
+        <p>No wallet connection or transaction signing. LoanLens only reads public position data.</p>
+      </div>
+      <div class="sidebar-foot"><span class="status-dot"></span>Monitor online</div>
+    </aside>
+
+    <main id="top">
+      <header>
+        <div>
+          <p class="eyebrow">DEFI POSITION INTELLIGENCE</p>
+          <h1 id="page-title">Loan overview</h1>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button" id="refresh" type="button" aria-label="Refresh position">↻</button>
+          <button class="button secondary" id="connect" type="button">Load live position</button>
+        </div>
+      </header>
+
+      <div id="overview-workspace">
+      <section class="connect-panel hidden" id="connect-panel" aria-labelledby="connect-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LIVE LOAN</p><h2 id="connect-title">Choose a position</h2><p>Selections unlock in order and only verified loan configurations are offered.</p></div>
+          <button class="close-button" id="close-connect" type="button" aria-label="Close">×</button>
+        </div>
+        <form id="live-form">
+          <label class="entry-step"><span><b>1</b> Network</span><select id="loan-network" name="network" required><option value="">Loading networks…</option></select><small>Choose the chain containing the loan.</small></label>
+          <label class="entry-step"><span><b>2</b> Protocol</span><select id="loan-protocol" name="protocol" required disabled><option value="">Select a network first</option></select><small>Available protocols depend on the network.</small></label>
+          <label class="entry-step wide"><span><b>3</b> Loan / market</span><select id="loan-pair" name="pair" required disabled><option value="">Select a protocol first</option></select><small id="pair-help">Only implemented and verified choices will appear.</small></label>
+          <label class="entry-step wide"><span><b>4</b> Borrower address</span><input id="loan-borrower" name="loan" required disabled placeholder="Select a loan first" pattern="0x[a-fA-F0-9]{40}"><small>The wallet or contract that owns the on-chain position.</small></label>
+          <input id="loan-collateral" name="collateral" type="hidden">
+          <input id="loan-debt" name="debt" type="hidden">
+          <input id="loan-market-id" name="marketId" type="hidden">
+          <button class="button secondary wide hidden" id="discover-morpho" type="button" disabled>Discover Morpho loans</button>
+          <label class="wide">RPC URL <span>(optional if configured)</span><input name="rpcUrl" type="url" placeholder="https://…"></label>
+          <button class="button primary wide" id="analyze-position" type="submit" disabled>Analyze position <span>→</span></button>
+        </form>
+        <p class="form-message" id="form-message" role="alert"></p>
+      </section>
+
+      <div class="demo-bar" id="overview">
+        <div><span class="status-dot"></span><strong id="source-label">Demo position</strong><span id="position-id">Loading…</span></div>
+        <div class="demo-actions"><button class="text-button active" data-fixture="healthy">Healthy</button><button class="text-button" data-fixture="warning">At risk</button></div>
+      </div>
+
+      <section class="metric-grid" aria-label="Key position metrics">
+        <article class="metric-card hero-card">
+          <div class="metric-top"><span>Health factor</span><span class="pill" id="risk-pill">—</span></div>
+          <div class="health-row"><strong id="health-factor">—</strong><div class="sparkline" aria-hidden="true"><svg viewBox="0 0 160 52"><path class="spark-fill" d="M0 42 C22 36 27 42 45 30 S72 36 91 20 125 28 160 5 V52 H0Z"/><path d="M0 42 C22 36 27 42 45 30 S72 36 91 20 125 28 160 5"/></svg></div></div>
+          <p id="health-copy">Assessing liquidation safety…</p>
+        </article>
+        <article class="metric-card"><span>Collateral value</span><strong id="collateral-value">—</strong><small id="collateral-asset">—</small></article>
+        <article class="metric-card"><span>Outstanding debt</span><strong id="debt-value">—</strong><small id="debt-asset">—</small></article>
+        <article class="metric-card"><span>Borrow APR</span><strong id="borrow-rate">—</strong><small>Variable rate</small></article>
+      </section>
+
+      <section class="content-grid" id="position">
+        <article class="panel position-card">
+          <div class="panel-heading"><div><p class="eyebrow">CURRENT EXPOSURE</p><h2>Loan-to-value</h2></div><strong class="large-percent" id="ltv">—</strong></div>
+          <div class="ltv-track"><div class="ltv-safe"></div><div class="ltv-warn"></div><div class="ltv-danger"></div><span id="ltv-marker"></span></div>
+          <div class="track-labels"><span>0%</span><span id="max-ltv-label">Max —</span><span id="liq-label">Liquidation —</span><span>100%</span></div>
+          <div class="position-stats">
+            <div><span>Available to borrow</span><strong id="available">—</strong></div>
+            <div><span>Liquidation buffer</span><strong id="buffer">—</strong></div>
+            <div><span>Net equity</span><strong id="equity">—</strong></div>
+          </div>
+          <div class="assessment" id="assessment"><span>✓</span><div><strong>Position assessed</strong><p>—</p></div></div>
+        </article>
+
+        <article class="panel allocation-card">
+          <div class="panel-heading"><div><p class="eyebrow">BALANCE SHEET</p><h2>Capital allocation</h2></div></div>
+          <div class="donut-wrap"><div class="donut" id="donut"><div><strong id="equity-share">—</strong><span>equity</span></div></div></div>
+          <div class="legend"><div><i class="green"></i><span>Net equity</span><strong id="legend-equity">—</strong></div><div><i class="cream"></i><span>Debt</span><strong id="legend-debt">—</strong></div></div>
+        </article>
+      </section>
+
+      <section class="panel scenario-panel" id="scenario">
+        <div class="panel-heading">
+          <div><p class="eyebrow">WHAT-IF MODEL</p><h2>Scenario lab</h2><p>Explore how collateral performance and time change your position.</p></div>
+          <button class="button secondary small" id="reset-scenario" type="button">Reset assumptions</button>
+        </div>
+        <div class="scenario-layout">
+          <div class="controls">
+            <label>Annual collateral change <output id="appreciation-output">0%</output><input id="appreciation" type="range" min="-50" max="75" value="0" step="1"></label>
+            <div class="range-hints"><span>−50%</span><span>0%</span><span>+75%</span></div>
+            <label>Projection horizon <output id="years-output">1 year</output><input id="years" type="range" min="1" max="10" value="1" step="1"></label>
+            <div class="range-hints"><span>1 year</span><span>5 years</span><span>10 years</span></div>
+          </div>
+          <div class="projection">
+            <div><span>Projected collateral</span><strong id="projected-collateral">—</strong></div>
+            <div><span>Projected debt</span><strong id="projected-debt">—</strong></div>
+            <div class="projection-hero"><span>Projected equity</span><strong id="projected-equity">—</strong><small id="projected-profit">—</small></div>
+            <div><span>Monthly payoff</span><strong id="monthly-payment">—</strong></div>
+          </div>
+        </div>
+        <button class="button primary projector-launch" id="open-projector" type="button">Open full Scenario Projector <span>→</span></button>
+      </section>
+
+      <section class="panel details-panel" id="details">
+        <div class="panel-heading"><div><p class="eyebrow">PROVENANCE</p><h2>Position details</h2></div><span class="block-chip" id="observed">—</span></div>
+        <dl><div><dt>Protocol</dt><dd id="protocol">—</dd></div><div><dt>Network</dt><dd id="network">—</dd></div><div><dt>Borrower</dt><dd id="borrower">—</dd></div><div><dt>Block</dt><dd id="block">—</dd></div></dl>
+      </section>
+      </div>
+
+      <section class="projector-workspace hidden" id="projector" aria-labelledby="projector-title">
+        <div class="projector-intro">
+          <div><p class="eyebrow">HYPOTHETICAL MODEL</p><h2 id="projector-title">Scenario Projector</h2><p>Start with a locked on-chain snapshot, then test explicit assumptions. Projected values are estimates—not protocol observations.</p></div>
+          <span class="assumption-badge">ASSUMPTIONS ACTIVE</span>
+        </div>
+
+        <section class="baseline-strip" aria-label="Observed baseline">
+          <div class="baseline-heading"><span>Observed on-chain baseline</span><strong id="projector-baseline-id">—</strong></div>
+          <div><span>Collateral</span><strong id="baseline-collateral">—</strong></div>
+          <div><span>Debt</span><strong id="baseline-debt">—</strong></div>
+          <div><span>Health factor</span><strong id="baseline-health">—</strong></div>
+          <div><span>Observed</span><strong id="baseline-observed">—</strong></div>
+        </section>
+
+        <div class="projector-grid">
+          <section class="panel assumptions-panel">
+            <div class="panel-heading"><div><p class="eyebrow">EDITABLE</p><h2>Assumptions</h2></div><button class="button small secondary" id="projector-reset" type="button">Reset</button></div>
+            <div class="preset-row" aria-label="Scenario presets"><button type="button" data-preset="bear">Bear</button><button class="active" type="button" data-preset="base">Base</button><button type="button" data-preset="bull">Bull</button></div>
+            <label>Projection horizon <output id="projector-years-output">1 year</output><input id="projector-years" type="range" min="1" max="10" value="1"></label>
+            <label>Annual collateral change <output id="projector-appreciation-output">0%</output><input id="projector-appreciation" type="range" min="-50" max="75" value="0"></label>
+            <label>Annual borrow rate <span class="input-suffix"><input id="projector-rate" type="number" min="0" max="100" step="0.01" value="0">%</span></label>
+            <label>Monthly debt payment <span class="input-prefix">$<input id="projector-payment" type="number" min="0" step="100" value="0"></span></label>
+            <label>Immediate debt payment <span class="input-prefix">$<input id="projector-lump" type="number" min="0" step="100" value="0"></span></label>
+            <label>Collateral value adjustment <span class="input-prefix">$<input id="projector-collateral-adjustment" type="number" step="100" value="0"></span></label>
+            <p class="assumption-note">Rates and prices remain constant within each monthly step. This is deterministic scenario math, not a forecast.</p>
+          </section>
+
+          <section class="projector-results">
+            <div class="result-hero">
+              <div><span>Projected equity</span><strong id="projector-equity">—</strong><small id="projector-profit">—</small></div>
+              <div class="projected-risk"><span>Projected health factor</span><strong id="projector-health">—</strong><small id="projector-risk-copy">—</small></div>
+            </div>
+            <div class="comparison-table" role="table" aria-label="Current and projected values">
+              <div class="comparison-head"><span>Measure</span><span>Current</span><span>Projected</span></div>
+              <div><span>Collateral value</span><strong id="compare-current-collateral">—</strong><strong id="compare-projected-collateral">—</strong></div>
+              <div><span>Debt</span><strong id="compare-current-debt">—</strong><strong id="compare-projected-debt">—</strong></div>
+              <div><span>LTV</span><strong id="compare-current-ltv">—</strong><strong id="compare-projected-ltv">—</strong></div>
+              <div><span>Liquidation buffer</span><strong id="compare-current-buffer">—</strong><strong id="compare-projected-buffer">—</strong></div>
+            </div>
+            <section class="panel path-panel">
+              <div class="panel-heading"><div><p class="eyebrow">MONTHLY PATH</p><h2>Collateral and debt</h2></div><div class="chart-key"><span><i class="collateral-key"></i>Collateral</span><span><i class="debt-key"></i>Debt</span></div></div>
+              <svg id="projector-chart" viewBox="0 0 720 230" role="img" aria-label="Projected collateral and debt over time"><g class="chart-grid"></g><path id="collateral-path"></path><path id="debt-path"></path></svg>
+            </section>
+          </section>
+        </div>
+
+        <section class="scenario-cards" aria-label="Scenario comparison">
+          <article><span>Bear case</span><strong id="bear-equity">—</strong><small id="bear-health">—</small></article>
+          <article class="selected"><span>Base case</span><strong id="base-equity">—</strong><small id="base-health">—</small></article>
+          <article><span>Bull case</span><strong id="bull-equity">—</strong><small id="bull-health">—</small></article>
+        </section>
+      </section>
+      <footer><span>LoanLens</span><p>Decision support only — verify protocol data before acting.</p></footer>
+    </main>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script type="module" src="/app.js?v=2"></script>
+</body>
+</html>

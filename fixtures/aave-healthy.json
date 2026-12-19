@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "source": "synthetic-fixture",
+  "observedAt": "2026-10-25T20:00:00.000Z",
+  "block": {
+    "number": 23500000,
+    "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "timestamp": "2026-10-25T19:59:48.000Z"
+  },
+  "positionRef": {
+    "id": "aave-ethereum-healthy-fixture",
+    "protocol": "aave-v3",
+    "chainId": 1,
+    "deployment": "fixture:aave-v3-ethereum-core",
+    "borrower": "0x1111111111111111111111111111111111111111"
+  },
+  "metrics": {
+    "collateralValueUsd": 100000,
+    "debtValueUsd": 40000,
+    "availableBorrowsUsd": 15000,
+    "healthFactor": 1.8,
+    "currentLtvPercent": 40,
+    "protocolMaxLtvPercent": 75,
+    "liquidationThresholdPercent": 80,
+    "annualBorrowRatePercent": 6
+  },
+  "assets": {
+    "collateral": [
+      {
+        "symbol": "WBTC",
+        "quantity": 1,
+        "priceUsd": 100000
+      }
+    ],
+    "debt": [
+      {
+        "symbol": "USDC",
+        "quantity": 40000,
+        "priceUsd": 1
+      }
+    ]
+  }
+}
